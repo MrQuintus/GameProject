@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Trap - Strategy Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2dd4bf 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #f0f9ff;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        /* Mode Selection Screen */
+        .mode-selection {
+            text-align: center;
+        }
+
+        .mode-selection h1 {
+            font-size: 48px;
+            color: #1e3a5f;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .mode-selection h2 {
+            font-size: 28px;
+            color: #1e3a5f;
+            margin-bottom: 30px;
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .mode-btn {
+            padding: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 3px solid #1e3a5f;
+            background-color: #2dd4bf;
+            color: #1e3a5f;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover {
+            background-color: #14b8a6;
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        .header {
+            background-color: #1e3a5f;
+            color: #2dd4bf;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+        }
+
+        .mode-badge {
+            background-color: #2dd4bf;
+            color: #1e3a5f;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Total Display */
+        .total-display {
+            background-color: white;
+            border: 4px solid #2dd4bf;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 48px;
+            font-weight: bold;
+            color: #2dd4bf;
+        }
+
+        /* Turn Indicator */
+        .turn-info {
+            background-color: #2dd4bf;
+            border: 3px solid #1e3a5f;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #1e3a5f;
+        }
+
+        .turn-count {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .turn-player {
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        /* Game Info */
+        .game-info {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3a5f;
+            margin-bottom: 15px;
+        }
+
+        .game-status {
+            font-size: 16px;
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+
+        .game-message {
+            font-size: 18px;
+            font-style: italic;
+            color: #2dd4bf;
+            margin-top: 10px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .add-btn {
+            padding: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            background-color: #2dd4bf;
+            color: #1e3a5f;
+            border: 3px solid #1e3a5f;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn:hover:not(:disabled) {
+            background-color: #14b8a6;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .add-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Control Buttons */
+        .control-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .control-btn {
+            padding: 18px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #1e3a5f;
+            color: white;
+            border: 3px solid #1e3a5f;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background-color: #324a6d;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Pass button for 2-player mode */
+        .pass-btn {
+            grid-column: span 2;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .total-display {
+                font-size: 36px;
+            }
+
+            .turn-player {
+                font-size: 28px;
+            }
+
+            .mode-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-btn {
+                padding: 20px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Mode Selection Screen -->
+        <div id="modeSelectionScreen" class="mode-selection">
+            <h1>⚔ Number Trap ⚔</h1>
+            <h2>Select Game Mode</h2>
+            <div class="mode-buttons">
+                <button class="mode-btn" onclick="startGame('AI')">🤖 AI Mode</button>
+                <button class="mode-btn" onclick="startGame('2PLAYER')">👥 2-Player Mode</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="game-screen">
+            <div class="header">
+                <h1>⚔ Number Trap ⚔</h1>
+                <div class="mode-badge" id="modeBadge">VS AI</div>
+            </div>
+
+            <div class="total-display" id="totalDisplay">Current Total: 0</div>
+
+            <div class="turn-info">
+                <div class="turn-count" id="turnCount">Turn: 1</div>
+                <div class="turn-player" id="turnPlayer">Player 1's Turn!</div>
+            </div>
+
+            <div class="game-info">
+                <div class="score-display" id="scoreDisplay">Player 1: 0 | Player 2: 0</div>
+                <div class="game-status" id="gameStatus">Add 1, 2, or 3 to reach 21 and you LOSE!</div>
+                <div class="game-message" id="gameMessage"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="add-btn" id="btn1" onclick="makeMove(1)">Add 1</button>
+                <button class="add-btn" id="btn2" onclick="makeMove(2)">Add 2</button>
+                <button class="add-btn" id="btn3" onclick="makeMove(3)">Add 3</button>
+            </div>
+
+            <div class="control-buttons">
+                <button class="control-btn" onclick="newGame()">New Game</button>
+                <button class="control-btn" onclick="resetScores()">Reset Scores</button>
+                <button class="control-btn pass-btn hidden" id="passBtn" onclick="passControl()">Pass Turn</button>
+                <button class="control-btn" onclick="changeMode()" style="grid-column: span 2;">Change Mode</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            currentTotal: 0,
+            trapNumber: 21,
+            currentMode: null,
+            currentPlayer: "PLAYER1",
+            gameOverFlag: false,
+            winner: null,
+            player1Score: 0,
+            player2Score: 0,
+            turnCount: 1
+        };
+
+        function startGame(mode) {
+            gameState.currentMode = mode;
+            gameState.currentTotal = 0;
+            gameState.currentPlayer = "PLAYER1";
+            gameState.gameOverFlag = false;
+            gameState.winner = null;
+            gameState.turnCount = 1;
+
+            document.getElementById('modeSelectionScreen').style.display = 'none';
+            document.getElementById('gameScreen').classList.add('active');
+            document.getElementById('modeBadge').textContent = mode === 'AI' ? 'VS AI' : '2 PLAYERS';
+            document.getElementById('passBtn').classList.toggle('hidden', mode === 'AI');
+
+            updateDisplay();
+        }
+
+        function changeMode() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('modeSelectionScreen').style.display = 'block';
+        }
+
+        function makeMove(addition) {
+            if (gameState.gameOverFlag) return;
+
+            gameState.currentTotal += addition;
+            gameState.turnCount++;
+
+            if (gameState.currentTotal >= gameState.trapNumber) {
+                gameState.gameOverFlag = true;
+                gameState.winner = gameState.currentPlayer === "PLAYER1" ? "PLAYER2" : "PLAYER1";
+                updateScores();
+                updateDisplay();
+                handleGameOver();
+                return;
+            }
+
+            // Switch player
+            if (gameState.currentMode === '2PLAYER') {
+                gameState.currentPlayer = gameState.currentPlayer === "PLAYER1" ? "PLAYER2" : "PLAYER1";
+            } else {
+                gameState.currentPlayer = "AI";
+                updateDisplay();
+                setTimeout(aiMove, 800);
+            }
+
+            updateDisplay();
+        }
+
+        function aiMove() {
+            if (gameState.gameOverFlag) return;
+
+            const move = calculateAIMove();
+            gameState.currentTotal += move;
+            gameState.turnCount++;
+
+            if (gameState.currentTotal >= gameState.trapNumber) {
+                gameState.gameOverFlag = true;
+                gameState.winner = "PLAYER1";
+                gameState.player1Score++;
+                updateDisplay();
+                handleGameOver();
+                return;
+            }
+
+            gameState.currentPlayer = "PLAYER1";
+            updateDisplay();
+        }
+
+        function calculateAIMove() {
+            const remaining = gameState.trapNumber - gameState.currentTotal;
+
+            if (remaining >= 1 && remaining <= 3) {
+                return remaining;
+            }
+
+            const targetPosition = gameState.trapNumber - 3 - 1;
+            if (gameState.currentTotal < targetPosition) {
+                const optimalMove = targetPosition - gameState.currentTotal;
+                if (optimalMove >= 1 && optimalMove <= 3) {
+                    return optimalMove;
+                }
+            }
+
+            return Math.max(1, (gameState.currentTotal % 3) + 1);
+        }
+
+        function updateScores() {
+            if (gameState.winner === "PLAYER1") {
+                gameState.player1Score++;
+            } else {
+                gameState.player2Score++;
+            }
+        }
+
+        function handleGameOver() {
+            disableActionButtons();
+
+            if (gameState.currentMode === 'AI') {
+                if (gameState.winner === "PLAYER1") {
+                    document.getElementById('gameStatus').textContent = "🎉 YOU WIN! AI reached 21!";
+                    document.getElementById('gameStatus').style.color = '#2dd4bf';
+                } else {
+                    document.getElementById('gameStatus').textContent = "💀 YOU LOSE! You reached 21!";
+                    document.getElementById('gameStatus').style.color = '#1e3a5f';
+                }
+            } else {
+                const winnerName = gameState.winner === "PLAYER1" ? "Player 1" : "Player 2";
+                document.getElementById('gameStatus').textContent = `🎉 ${winnerName} WINS! Opponent reached 21!`;
+                document.getElementById('gameStatus').style.color = '#2dd4bf';
+            }
+
+            document.getElementById('gameMessage').textContent = "Click 'New Game' to play again!";
+        }
+
+        function disableActionButtons() {
+            document.getElementById('btn1').disabled = true;
+            document.getElementById('btn2').disabled = true;
+            document.getElementById('btn3').disabled = true;
+        }
+
+        function enableActionButtons() {
+            document.getElementById('btn1').disabled = false;
+            document.getElementById('btn2').disabled = false;
+            document.getElementById('btn3').disabled = false;
+        }
+
+        function newGame() {
+            gameState.currentTotal = 0;
+            gameState.currentPlayer = "PLAYER1";
+            gameState.gameOverFlag = false;
+            gameState.winner = null;
+            gameState.turnCount = 1;
+
+            document.getElementById('gameStatus').textContent = "Add 1, 2, or 3 to reach 21 and you LOSE!";
+            document.getElementById('gameStatus').style.color = '#1e3a5f';
+            document.getElementById('gameMessage').textContent = '';
+
+            enableActionButtons();
+            updateDisplay();
+        }
+
+        function resetScores() {
+            gameState.player1Score = 0;
+            gameState.player2Score = 0;
+            newGame();
+            document.getElementById('gameStatus').textContent = "Scores reset! New game started.";
+        }
+
+        function passControl() {
+            const nextPlayer = gameState.currentPlayer === "PLAYER1" ? "Player 2" : "Player 1";
+            alert(`Pass the controller to the next player!\n${nextPlayer} will go next.`);
+        }
+
+        function updateDisplay() {
+            document.getElementById('totalDisplay').textContent = `Current Total: ${gameState.currentTotal}`;
+            document.getElementById('turnCount').textContent = `Turn: ${gameState.turnCount}`;
+            document.getElementById('scoreDisplay').textContent = 
+                `Player 1: ${gameState.player1Score} | Player 2: ${gameState.player2Score}`;
+
+            if (!gameState.gameOverFlag) {
+                if (gameState.currentMode === 'AI') {
+                    document.getElementById('btn1').disabled = gameState.currentPlayer !== "PLAYER1";
+                    document.getElementById('btn2').disabled = gameState.currentPlayer !== "PLAYER1";
+                    document.getElementById('btn3').disabled = gameState.currentPlayer !== "PLAYER1";
+
+                    if (gameState.currentPlayer === "PLAYER1") {
+                        document.getElementById('turnPlayer').textContent = "Your Turn!";
+                    } else {
+                        document.getElementById('turnPlayer').textContent = "AI is thinking...";
+                    }
+                } else {
+                    enableActionButtons();
+                    const playerName = gameState.currentPlayer === "PLAYER1" ? "Player 1" : "Player 2";
+                    document.getElementById('turnPlayer').textContent = `${playerName}'s Turn!`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
